@@ -1,0 +1,6 @@
+version: "0.1.0"
+description: "Protocol, colour profiles and transports for digitally addressable Philips Hue LED strips (EXPERIMENTAL)"
+url: "https://github.com/geelenbert/hue-digital-strip"
+license: "MIT"
+dependencies:
+  idf: ">=5.1"

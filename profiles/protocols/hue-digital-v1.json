@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "kind": "protocol",
+  "id": "hue-digital-v1",
+  "version": "0.1.0",
+  "status": "experimental",
+  "channels_per_unit": 5,
+  "bytes_per_channel": 2,
+  "byte_order": "big",
+  "channel_order": ["red", "green", "blue", "warm_white", "cold_white"],
+  "tail_hex": "0375d77bec08",
+  "timing": { "slot_ns": 1250, "t0h_ns": 250, "t1h_ns": 950, "reset_us": 17000 },
+  "max_units": 255,
+  "evidence": {
+    "layout": "observed: N x 10-byte units + 6-byte tail; 1968 bits = 24 units + tail on a 3 m OmniGlow strip (hue-strip-research evidence 2026-12-06, S1 captures)",
+    "byte_order": "observed: decoded values are monotonic in brightness only as big-endian 16-bit (S1 B1 sweeps)",
+    "channel_semantics": "hypothesis: R,G,B,WW,CW from fortun8te/philips-hue-omniglow-protocol PROTOCOL_V2 (edf8fea); consistent with red/green/blue sweeps but not optically verified",
+    "tail": "observed: constant 03 75 d7 7b ec 08 on controller OmniGlow controller A (fw 1.129.4 and 1.163.5); upstream reports 03 75 d7 5e 78 08 on another controller; meaning unknown, reproduced verbatim",
+    "timing": "slot 1250 ns observed (40 MHz RMT capture through divider: 49-52 ticks); high times 300/890 ns measured through a resistive divider, nominal 250/950 ns taken from upstream controller measurements (875-1000 / 250-375 ns); not yet validated by driving a strip from this library",
+    "reset": "observed: controller idles ~17.5 ms between frames (period ~20 ms); minimum accepted gap not measured (upstream: >= 9 ms)"
+  },
+  "notes": "Frame length depends on the number of units; never assume 806 bytes."
+}

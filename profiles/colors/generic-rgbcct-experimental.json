@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "kind": "color",
+  "id": "generic-rgbcct-experimental",
+  "version": "0.1.0",
+  "status": "experimental",
+  "engine": "generic_rgbcct",
+  "params": { "mired_cold": 153, "mired_warm": 500 },
+  "dataset": "",
+  "limitations": "NOT the Philips Hue mapping. Generic placeholder: RGB scaled by brightness^2.2, linear warm/cold split for CCT, no XY support."
+}

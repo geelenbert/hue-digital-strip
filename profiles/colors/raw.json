@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "color",
+  "id": "raw",
+  "version": "0.1.0",
+  "status": "validated",
+  "engine": "raw",
+  "dataset": "",
+  "limitations": "Raw physical channel values only; no colour mapping, gamma or brightness."
+}

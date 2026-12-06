@@ -1,0 +1,12 @@
+{
+  "name": "hue-digital-strip",
+  "version": "0.1.0",
+  "description": "Protocol, colour profiles and transports for digitally addressable Philips Hue LED strips (independent community project, EXPERIMENTAL)",
+  "keywords": ["philips hue", "omniglow", "flux", "led strip", "esp32"],
+  "repository": { "type": "git", "url": "https://github.com/geelenbert/hue-digital-strip.git" },
+  "license": "MIT",
+  "frameworks": ["espidf", "arduino"],
+  "platforms": ["espressif32", "native"],
+  "build": { "includeDir": "include", "srcDir": "src" },
+  "export": { "exclude": ["build", "examples/esp_idf_raw/build", "tests"] }
+}

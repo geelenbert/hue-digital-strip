@@ -1,0 +1,30 @@
+# Profiles and generation pipeline
+
+```text
+genuine Hue controller → passive captures (hue-strip-research, raw NDJSON + SHA-256)
+  → decoder → dataset (results.jsonl) → model fitting → independent validation
+  → profiles/*.json (hue-strip-research, source of truth)
+  → tools/export_profile.py  → hue-digital-strip/profiles/ (+ PROVENANCE.json)
+  → tools/gen_profiles.py    → src/profiles/generated_profiles.cpp (do not edit)
+```
+
+Golden frames follow the same route: `hue-strip-research/tools/export_fixtures.py`
+→ `tests/fixtures/*_frames.json` → `tests/fixtures/golden_frames.inc`.
+
+CI runs `tools/gen_profiles.py --check`, so generated files can never drift
+from their JSON.
+
+## Schema (schema_version 1)
+
+Common: `schema_version` (1), `kind`, `id`, `version` (semver), `status`
+(`experimental` | `validated` | `deprecated`).
+
+| kind | required fields |
+|---|---|
+| protocol | `channels_per_unit` (1–5), `bytes_per_channel` (1/2), `byte_order` (big/little), `channel_order` (subset of red, green, blue, warm_white, cold_white), `tail_hex`, `timing` {`slot_ns`, `t0h_ns`, `t1h_ns`, `reset_us`; t0h < t1h < slot}, `max_units`, `evidence` {per-property notes} |
+| color | `engine` (`raw` \| `generic_rgbcct`; fitted engines will be added), `params`, `dataset`, `limitations` |
+| strip | `protocol` (id), `color` (id), `segment_length_mm`, `products` [..], `controller_firmware`, `limitations` |
+
+The validator is `tools/gen_profiles.py` (no external dependencies).
+A released profile must also name its measurement dataset, calibration method
+and validation results (enforced once the first fitted profile exists).

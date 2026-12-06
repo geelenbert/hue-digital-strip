@@ -1,0 +1,392 @@
+{
+ "schema_version": 1,
+ "description": "Frames captured from a genuine Philips Hue OmniGlow controller (passive sniffer). Each frame is the decoded byte sequence of one complete, stable capture segment (>= 2 identical complete frames). Channel semantics are a hypothesis; bytes are observed.",
+ "source": {
+  "repository": "geelenbert/hue-strip-research",
+  "commit": "28923b832318bb62b39e47ad0db14a5f896fb9b2",
+  "session": "captures/sessions/S1",
+  "controller": "OmniGlow controller A (Hue OmniGlow controller)",
+  "strip": "3 m OmniGlow",
+  "controller_firmware": "1.163.5",
+  "decoder": "hue_sniffer.decode"
+ },
+ "frames": [
+  {
+   "id": "B1_bri:red@1",
+   "request": [
+    {
+     "type": "z2m",
+     "payload": {
+      "state": "ON",
+      "transition": 0,
+      "color": {
+       "x": 0.6915,
+       "y": 0.3083
+      },
+      "brightness": 1
+     }
+    }
+   ],
+   "control": "ha_service",
+   "z2m_state": null,
+   "capture_file": "20261206T155826Z_cap4.ndjson",
+   "capture_sha256": "8d9526f648c40548c7b9f98a5e04f78c30bd7ea9fbe25934256a78e7ed495a89",
+   "decoder_version": "0.1.0",
+   "n_complete_identical": 6,
+   "frame_hex": "0111000000000002000001110000000000020000011100000000000200000111000000000002000001110000000000020000011100000000000200000111000000000002000001110000000000020000011100000000000200000111000000000002000001110000000000020000011100000000000200000111000000000002000001110000000000020000011100000000000200000111000000000002000001110000000000020000011100000000000200000111000000000002000001110000000000020000011100000000000200000111000000000002000001110000000000020000011100000000000200000375d77bec08"
+  },
+  {
+   "id": "B1_bri:red@2",
+   "request": [
+    {
+     "type": "z2m",
+     "payload": {
+      "state": "ON",
+      "transition": 0,
+      "color": {
+       "x": 0.6915,
+       "y": 0.3083
+      },
+      "brightness": 2
+     }
+    }
+   ],
+   "control": "ha_service",
+   "z2m_state": null,
+   "capture_file": "20261206T155835Z_cap5.ndjson",
+   "capture_sha256": "afae859cfd9b5dede562d60d1312fb82a7aa0eb2b9e3429cd6ecaaae7325859d",
+   "decoder_version": "0.1.0",
+   "n_complete_identical": 6,
+   "frame_hex": "0111000000000002000001110000000000020000011100000000000200000111000000000002000001110000000000020000011100000000000200000111000000000002000001110000000000020000011100000000000200000111000000000002000001110000000000020000011100000000000200000111000000000002000001110000000000020000011100000000000200000111000000000002000001110000000000020000011100000000000200000111000000000002000001110000000000020000011100000000000200000111000000000002000001110000000000020000011100000000000200000375d77bec08"
+  },
+  {
+   "id": "B1_bri:red@128",
+   "request": [
+    {
+     "type": "z2m",
+     "payload": {
+      "state": "ON",
+      "transition": 0,
+      "color": {
+       "x": 0.6915,
+       "y": 0.3083
+      },
+      "brightness": 128
+     }
+    }
+   ],
+   "control": "ha_service",
+   "z2m_state": null,
+   "capture_file": "20261206T161707Z_cap131.ndjson",
+   "capture_sha256": "4ebd11926765c06660fca9c8057cb93c9374c639a87e65d54e1280c6105112b8",
+   "decoder_version": "0.1.0",
+   "n_complete_identical": 6,
+   "frame_hex": "387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c0000387700150000006c00000375d77bec08"
+  },
+  {
+   "id": "B1_bri:red@254",
+   "request": [
+    {
+     "type": "z2m",
+     "payload": {
+      "state": "ON",
+      "transition": 0,
+      "color": {
+       "x": 0.6915,
+       "y": 0.3083
+      },
+      "brightness": 254
+     }
+    }
+   ],
+   "control": "mqtt_direct",
+   "z2m_state": {
+    "brightness": 254,
+    "color": {
+     "x": 0.6915,
+     "y": 0.3083
+    },
+    "color_temp": 187,
+    "color_mode": "xy"
+   },
+   "capture_file": "20261206T163540Z_cap257.ndjson",
+   "capture_sha256": "7809b31abb87155211b58f720d6327f95eb88e565020422169ee6fe7455b60d2",
+   "decoder_version": "0.1.0",
+   "n_complete_identical": 6,
+   "frame_hex": "fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad0000fed900b1000001ad00000375d77bec08"
+  },
+  {
+   "id": "B1_bri:green@254",
+   "request": [
+    {
+     "type": "z2m",
+     "payload": {
+      "state": "ON",
+      "transition": 0,
+      "color": {
+       "x": 0.17,
+       "y": 0.7
+      },
+      "brightness": 254
+     }
+    }
+   ],
+   "control": "mqtt_direct",
+   "z2m_state": {
+    "brightness": 254,
+    "color": {
+     "x": 0.17,
+     "y": 0.7
+    },
+    "color_temp": 124,
+    "color_mode": "xy"
+   },
+   "capture_file": "20261206T171301Z_cap511.ndjson",
+   "capture_sha256": "7652227faad6a9b8c90828ce802d64a00a0e33bc471d6144df63e83aadf4ddba",
+   "decoder_version": "0.1.0",
+   "n_complete_identical": 6,
+   "frame_hex": "0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0000ffff00000004048f0375d77bec08"
+  },
+  {
+   "id": "B1_bri:blue@254",
+   "request": [
+    {
+     "type": "z2m",
+     "payload": {
+      "state": "ON",
+      "transition": 0,
+      "color": {
+       "x": 0.1532,
+       "y": 0.0475
+      },
+      "brightness": 254
+     }
+    }
+   ],
+   "control": "mqtt_direct",
+   "z2m_state": {
+    "brightness": 254,
+    "color": {
+     "x": 0.1532,
+     "y": 0.0475
+    },
+    "color_temp": 581,
+    "color_mode": "xy"
+   },
+   "capture_file": "20261206T175021Z_cap765.ndjson",
+   "capture_sha256": "e2b1d47ac3c98afc6fa90cb87ec45511d0f4cb96fcf90f36baf7f3298f7303d3",
+   "decoder_version": "0.1.0",
+   "n_complete_identical": 6,
+   "frame_hex": "02c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff0000017402c20000ffff000001740375d77bec08"
+  },
+  {
+   "id": "B1_bri:blue@37",
+   "request": [
+    {
+     "type": "z2m",
+     "payload": {
+      "state": "ON",
+      "transition": 0,
+      "color": {
+       "x": 0.1532,
+       "y": 0.0475
+      },
+      "brightness": 37
+     }
+    }
+   ],
+   "control": "mqtt_direct",
+   "z2m_state": {
+    "brightness": 37,
+    "color": {
+     "x": 0.1532,
+     "y": 0.0475
+    },
+    "color_temp": 581,
+    "color_mode": "xy"
+   },
+   "capture_file": "20261206T171827Z_cap548.ndjson",
+   "capture_sha256": "7e050402bafa17ec4ae41f6590ef65a18b8d08494838b4e0938ae2fd79753746",
+   "decoder_version": "0.1.0",
+   "n_complete_identical": 5,
+   "frame_hex": "0000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100000000006fa000000100375d77bec08"
+  },
+  {
+   "id": "B1_bri:ct250@254",
+   "request": [
+    {
+     "type": "z2m",
+     "payload": {
+      "state": "ON",
+      "transition": 0,
+      "color_temp": 250,
+      "brightness": 254
+     }
+    }
+   ],
+   "control": "mqtt_direct",
+   "z2m_state": {
+    "brightness": 254,
+    "color": {
+     "x": 0.3804,
+     "y": 0.3767
+    },
+    "color_temp": 250,
+    "color_mode": "color_temp"
+   },
+   "capture_file": "20261206T182741Z_cap1019.ndjson",
+   "capture_sha256": "99ed3619ab291c11e5919f88641a5101087505449abfc034fdd4d50cddeafc5b",
+   "decoder_version": "0.1.0",
+   "n_complete_identical": 6,
+   "frame_hex": "0000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630000204f0000856276630375d77bec08"
+  },
+  {
+   "id": "B1_bri:ct370@200",
+   "request": [
+    {
+     "type": "z2m",
+     "payload": {
+      "state": "ON",
+      "transition": 0,
+      "color_temp": 370,
+      "brightness": 200
+     }
+    }
+   ],
+   "control": "mqtt_direct",
+   "z2m_state": {
+    "brightness": 200,
+    "color": {
+     "x": 0.4599,
+     "y": 0.4106
+    },
+    "color_temp": 370,
+    "color_mode": "color_temp"
+   },
+   "capture_file": "20261206T185705Z_cap1219.ndjson",
+   "capture_sha256": "718c0e1f7fe9503afba002d1ee5a8ad3ad4f01c34592fddabd40669c6bdf2976",
+   "decoder_version": "0.1.0",
+   "n_complete_identical": 6,
+   "frame_hex": "00000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa113400000c87000082fa11340375d77bec08"
+  },
+  {
+   "id": "B1_bri:ct454@64",
+   "request": [
+    {
+     "type": "z2m",
+     "payload": {
+      "state": "ON",
+      "transition": 0,
+      "color_temp": 454,
+      "brightness": 64
+     }
+    }
+   ],
+   "control": "mqtt_direct",
+   "z2m_state": {
+    "brightness": 64,
+    "color": {
+     "x": 0.5056,
+     "y": 0.4152
+    },
+    "color_temp": 454,
+    "color_mode": "color_temp"
+   },
+   "capture_file": "20261206T191425Z_cap1337.ndjson",
+   "capture_sha256": "bbc5a43e1deb3ab3205b50460511892f2328b5eca20e719fa19d45d02703f689",
+   "decoder_version": "0.1.0",
+   "n_complete_identical": 5,
+   "frame_hex": "0176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000176005a00000d0400000375d77bec08"
+  },
+  {
+   "id": "B1_bri:neutral@127",
+   "request": [
+    {
+     "type": "z2m",
+     "payload": {
+      "state": "ON",
+      "transition": 0,
+      "color": {
+       "x": 0.3127,
+       "y": 0.329
+      },
+      "brightness": 127
+     }
+    }
+   ],
+   "control": "mqtt_direct",
+   "z2m_state": {
+    "brightness": 127,
+    "color": {
+     "x": 0.3127,
+     "y": 0.329
+    },
+    "color_temp": 154,
+    "color_mode": "xy"
+   },
+   "capture_file": "20261206T195146Z_cap1591.ndjson",
+   "capture_sha256": "9b9eaca6e4e578b9b55f64805d28dc32151ca316468729a77e2fa9a2ce1dbea0",
+   "decoder_version": "0.1.0",
+   "n_complete_identical": 6,
+   "frame_hex": "0000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90000000001df008e3de90375d77bec08"
+  },
+  {
+   "id": "B1_bri:ct153@253",
+   "request": [
+    {
+     "type": "z2m",
+     "payload": {
+      "state": "ON",
+      "transition": 0,
+      "color_temp": 153,
+      "brightness": 253
+     }
+    }
+   ],
+   "control": "mqtt_direct",
+   "z2m_state": {
+    "brightness": 253,
+    "color": {
+     "x": 0.3131,
+     "y": 0.3232
+    },
+    "color_temp": 153,
+    "color_mode": "color_temp"
+   },
+   "capture_file": "20261206T201941Z_cap1781.ndjson",
+   "capture_sha256": "0941a43c10c968461387ad00c7480efbca445831f04ecc0970b0d83b614db8dd",
+   "decoder_version": "0.1.0",
+   "n_complete_identical": 5,
+   "frame_hex": "00000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd8600000000031401d4fd860375d77bec08"
+  },
+  {
+   "id": "B1_bri:ct500@1",
+   "request": [
+    {
+     "type": "z2m",
+     "payload": {
+      "state": "ON",
+      "transition": 0,
+      "color_temp": 500,
+      "brightness": 1
+     }
+    }
+   ],
+   "control": "mqtt_direct",
+   "z2m_state": {
+    "brightness": 2,
+    "color": {
+     "x": 0.5267,
+     "y": 0.4133
+    },
+    "color_temp": 500,
+    "color_mode": "color_temp"
+   },
+   "capture_file": "20261206T201950Z_cap1782.ndjson",
+   "capture_sha256": "e95e2314538f284eafef2e7dbd70c089688d4e3d8680f01de578619f02ae57f5",
+   "decoder_version": "0.1.0",
+   "n_complete_identical": 5,
+   "frame_hex": "00eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb003000000071000000eb00300000007100000375d77bec08"
+  }
+ ]
+}

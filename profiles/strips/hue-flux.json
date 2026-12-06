@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "kind": "strip",
+  "id": "hue-flux",
+  "version": "0.0.1",
+  "status": "experimental",
+  "protocol": "hue-digital-v1",
+  "color": "raw",
+  "segment_length_mm": 0,
+  "products": ["Philips Hue Flux lightstrip"],
+  "controller_firmware": "",
+  "limitations": "UNVERIFIED: no Flux capture yet. Owner states the Flux and OmniGlow controller hardware is identical and observed different colours with the same settings; protocol identity, tail bytes and segment length are assumptions until captured."
+}

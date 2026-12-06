@@ -1,0 +1,31 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++
+      - name: Generated files up to date
+        run: python3 tools/gen_profiles.py --check
+      - name: Build and test
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+  esp-idf:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        target: [esp32, esp32s3, esp32c6]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ESP-IDF example
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.5.6
+          target: ${{ matrix.target }}
+          path: examples/esp_idf_raw
