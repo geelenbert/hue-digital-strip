@@ -17,6 +17,7 @@
     "channel_semantics": "hypothesis: R,G,B,WW,CW from fortun8te/philips-hue-omniglow-protocol PROTOCOL_V2 (edf8fea); consistent with red/green/blue sweeps but not optically verified",
     "tail": "observed: constant 03 75 d7 7b ec 08 on controller OmniGlow controller A (fw 1.129.4 and 1.163.5); upstream reports 03 75 d7 5e 78 08 on another controller; meaning unknown, reproduced verbatim",
     "timing": "slot 1250 ns observed (40 MHz RMT capture through divider: 49-52 ticks); high times 300/890 ns measured through a resistive divider, nominal 250/950 ns taken from upstream controller measurements (875-1000 / 250-375 ns); not yet validated by driving a strip from this library",
+    "addressing": "observed: unit 0 is the section nearest the controller (owner visual check of a red->blue gradient, 2026-12-07); Hue gradients place the first stop at the far end (unit N-1)",
     "reset": "observed: controller idles ~17.5 ms between frames (period ~20 ms); minimum accepted gap not measured (upstream: >= 9 ms)"
   },
   "notes": "Frame length depends on the number of units; never assume 806 bytes."

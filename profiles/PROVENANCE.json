@@ -1,9 +1,9 @@
 {
  "source_repository": "geelenbert/hue-strip-research",
- "source_commit": "ca55633871316a35fefb94d1b05d02b00c29c425",
+ "source_commit": "8696358fb001eabab2420f58606337c27046e059",
  "source_dirty": false,
  "files": {
-  "protocols/hue-digital-v1.json": "69e21b4ac57af568a0b753f6fe416b5df1c3e4b313716b8b2d6e2249e5389a5b",
+  "protocols/hue-digital-v1.json": "2cff85511cafa3b08e35d9ba689721db031edacfb3778c868a7c5eec2dd7a53f",
   "colors/generic-rgbcct-experimental.json": "5333504f0f187bc9cb155f4ab71a3721d9bda6d76d6d9085481344ced8fd5d11",
   "colors/raw.json": "5d1322324425bad1c96bc284bb5c7db10f8d7a029f284bc6d5bd024b84ff2cbe",
   "strips/hue-flux.json": "eb3de385ed268198354761051cf6190cc37378e0fae0207eeb15d84bf07a0874",
