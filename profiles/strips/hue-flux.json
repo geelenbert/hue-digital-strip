@@ -2,14 +2,14 @@
   "schema_version": 1,
   "kind": "strip",
   "id": "hue-flux",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "status": "experimental",
   "protocol": "hue-digital-v1",
-  "color": "raw",
+  "color": "hue-flux-table",
   "segment_length_mm": 166,
   "products": [
     "Philips Hue Flux lightstrip"
   ],
   "controller_firmware": "",
-  "limitations": "Flux captures exist (hue-strip-research F1, 24 units on 4 m, 166 mm segments) but the Flux calibration table is not generated yet: colour profile is raw. Flux controller B sends a different tail (03 4d 34 dd 74 08)."
+  "limitations": "Colour: measured calibration table hue-flux-table (experimental). 24 units on 4 m (166 mm segments). Flux controller B sends tail 03 4d 34 dd 74 08; the shared protocol profile uses the OmniGlow controller A tail \u2014 whether a strip checks the tail is untested. Driving a strip from this library has not been tested on hardware."
 }
