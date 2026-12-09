@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: MIT
+// hue-digital-strip — calibration-table colour engine ("hue-table-v1").
+//
+// Reproduces the channel values a genuine Hue controller sends for a strip type,
+// from tables measured with hue-strip-research (see docs/profiles.md):
+//   xy   : v(xy,b) = v254(xy) * f_c(b) / f_c(bsat(xy)) for b < bsat, else v254(xy)
+//          v254 / bsat on a regular xy grid (bilinear), requests outside the
+//          gamut are clamped to the nearest gamut point first.
+//   mired: per-mired table at full brightness + (knot x level) grid; levels are
+//          interpolated along the dimming curve f_c.
+//   RGB  : converted to xy with the Philips wide-gamut D65 matrix after sRGB
+//          linearisation (the same conversion Home Assistant uses), then xy.
+// Brightness: relative 0..1 maps to Hue brightness b = 254 * brightness (min 1).
+#pragma once
+
+#include <cstdint>
+
+#include "hue_strip/color_engine.h"
+
+namespace hue_strip {
+
+struct HueTableData {
+    float gamut[3][2];
+    const float* bcurve;          // 255 x 5, f_c(b), f(254) = 1
+    float x0, y0, step;
+    uint16_t nx, ny;
+    const uint16_t* v254;         // nx*ny*5 (row-major: j*nx + i)
+    const uint16_t* bsat_centi;   // nx*ny, brightness*100 at which the frame freezes (25400 = never)
+    uint16_t n_mireds;
+    const uint16_t* mireds;       // ascending
+    const uint16_t* ct254;        // n_mireds*5
+    uint16_t n_knots;
+    const uint16_t* knots;        // ascending mired knots with a brightness table
+    const uint16_t* knot_off;     // n_knots+1 offsets into knot_levels
+    const uint8_t* knot_levels;   // ascending brightness levels per knot
+    const uint16_t* knot_vals;    // 5 per level
+};
+
+class HueTableEngine final : public ColorEngine {
+public:
+    HueTableEngine(const HueTableData& data, const char* id) : d_(data), id_(id) {}
+    bool map(const ColorRequest& req, RawPixel& out) const override;
+    const char* id() const override { return id_; }
+
+    // Building blocks (public for tests and integrations).
+    void mapXY(float x, float y, float hue_bri, float out[5]) const;
+    void mapMired(float mired, float hue_bri, float out[5]) const;
+    static void rgbToXY(float r, float g, float b, float& x, float& y);
+
+private:
+    float fv(float b, int c) const;
+    void node(int i, int j, float b, float out[5]) const;
+    void knotAt(int k, float b, float out[5]) const;
+
+    const HueTableData& d_;
+    const char* id_;
+};
+
+}  // namespace hue_strip

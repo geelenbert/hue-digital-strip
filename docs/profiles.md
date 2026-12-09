@@ -28,3 +28,20 @@ Common: `schema_version` (1), `kind`, `id`, `version` (semver), `status`
 The validator is `tools/gen_profiles.py` (no external dependencies).
 A released profile must also name its measurement dataset, calibration method
 and validation results (enforced once the first fitted profile exists).
+
+## Calibration tables (`hue_table`, schema hue-table-v1)
+
+`profiles/tables/<id>.json` is exported by hue-strip-research
+`tools/build_color_profile.py`. Contents:
+
+- `brightness_curve[b][c]`: per-channel dimming curve f_c(b), b = 0..254, f(254) = 1.
+- `xy_grid`: `v254` channel values at full brightness on a regular xy grid
+  (step 0.005), and `bsat`: the brightness at which the largest channel reaches
+  65535 and the controller freezes the frame (254 = never). Points outside gamut C
+  hold the value of the nearest gamut point.
+- `ct`: per-mired values at full brightness and a (mired knot × brightness level)
+  grid.
+
+`tools/gen_profiles.py` turns each table into `src/profiles/generated_table_<id>.cpp`
+and writes reference vectors (`tests/fixtures/table_vectors.inc`) from a Python
+port of the engine; the host tests require the C++ engine to match within 2 counts.

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "kind": "color",
+  "id": "hue-omniglow-table",
+  "version": "0.1.0",
+  "status": "experimental",
+  "engine": "hue_table",
+  "table": "tables/hue-omniglow-table.json",
+  "dataset": "hue-strip-research sessions S1-S8 (OmniGlow controller A, fw 1.163.5)",
+  "limitations": "Reproduces the measured Hue OmniGlow calibration digitally (held-out p95 0.3-1.4 % of full scale, max ~7 % next to the warm-white primary). Not optically verified. hs mode, effects and gradients are handled by the integration, not by this table. Driving a strip from this library has not been tested on hardware yet."
+}

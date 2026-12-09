@@ -18,7 +18,7 @@
 | Layer | Files | Portable | Status |
 |---|---|---|---|
 | Protocol | `include/hue_strip/protocol.h`, `src/protocol/` | yes | layout verified against captures |
-| Colour | `color_engine.h`, `src/color/` | yes | raw only; Hue mapping pending (measurements) |
+| Colour | `color_engine.h`, `table_engine.h`, `src/color/` | yes | measured calibration tables (`hue_table`), raw, generic |
 | Profiles | `profile.h`, `profiles/*.json`, generated `src/profiles/` | yes | experimental |
 | Core API | `strip.h`, `src/core/` | yes | host-tested |
 | Transport | `transport.h` (+ `esp32_rmt_transport.h`) | mock: yes; RMT: ESP-IDF | RMT experimental, untested on hardware |
@@ -44,10 +44,12 @@ See `profiles/protocols/hue-digital-v1.json`.
 
 ## Known gaps
 
-- Hue colour mapping (XY/brightness/CCT → channels): being measured in
-  hue-strip-research session S1; no fitted profile yet.
+- Hue colour mapping: `hue-omniglow-table` v0.1.0 reproduces the measured OmniGlow
+  calibration (held-out p95 0.3–1.4 % FS, max ~7 % next to the warm-white primary and
+  ~1 % at the gamut corners, where a 0.005 grid is coarse). Flux table pending.
+  hs mode, gradients and effects are not part of the table engine.
 - Line timing for transmission is taken from upstream measurements and our
   sniffer through a divider; driving a strip from this library is untested.
-- Flux: no capture yet; profile is a labelled assumption.
+- Flux: captured (24 units on 4 m, 166 mm segments, controller-specific tail); table pending.
 - Arduino IDE library format (headers under `src/`) is not supported yet;
   PlatformIO uses `library.json` (`includeDir: include`).

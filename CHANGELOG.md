@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+- `HueTableEngine` (`hue_table` colour engine): measured calibration tables per strip
+  type; xy, mired and RGB (Philips wide-gamut conversion) requests; brightness clamp
+  rule; no allocation.
+- `hue-omniglow-table` v0.1.0 generated from hue-strip-research S1–S8; strip profile
+  `hue-omniglow` 0.2.0 uses it. `hue-flux`: segment length 166 mm.
+- Generator emits flash tables and reference test vectors (Python reference engine).
+
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]

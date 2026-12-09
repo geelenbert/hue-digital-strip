@@ -2,12 +2,14 @@
   "schema_version": 1,
   "kind": "strip",
   "id": "hue-omniglow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "experimental",
   "protocol": "hue-digital-v1",
-  "color": "raw",
+  "color": "hue-omniglow-table",
   "segment_length_mm": 125,
-  "products": ["Philips Hue OmniGlow lightstrip"],
+  "products": [
+    "Philips Hue OmniGlow lightstrip"
+  ],
   "controller_firmware": "1.163.5 (captures on controller OmniGlow controller A)",
-  "limitations": "Protocol encoding reproduces captured frames (golden vectors). Hue colour mapping not yet available (measurement session S1 running). Driving a strip from this library has not been tested. Segment length 125 mm: owner's cutting interval, consistent with 24 units on 3 m."
+  "limitations": "Protocol encoding reproduces captured frames (golden vectors). Colour: measured calibration table hue-omniglow-table (experimental). Driving a strip from this library has not been tested on hardware. Segment length 125 mm (owner's cutting interval; 24 units on 3 m). The 6-byte tail is controller-specific (OmniGlow controller A value used)."
 }

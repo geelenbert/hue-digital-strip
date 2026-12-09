@@ -5,6 +5,8 @@
 #include <vector>
 
 #include "hue_strip/strip.h"
+#include "hue_strip/table_engine.h"
+#include <cmath>
 
 using namespace hue_strip;
 
@@ -104,8 +106,8 @@ static void test_strip_raw_and_mock() {
         if (!std::strcmp(g.id, "B1_bri:red@254"))
             CHECK(g.len == 246 && std::memcmp(t.frames()[0].data(), g.data, g.len) == 0);
     CHECK(!strip.setRaw(24, {}));
-    // hue-omniglow currently has the raw colour profile: RGB requests are rejected, not guessed.
-    CHECK(!strip.setRGB(0, 255, 0, 0));
+    // hue-omniglow uses the measured calibration table: RGB requests are mapped.
+    CHECK(strip.setRGB(0, 255, 0, 0));
 }
 
 static void test_generic_engine() {
@@ -132,7 +134,57 @@ static void test_registry() {
     }
 }
 
+struct TableVector { const char* id; int mode; float a, b, bri; float expected[5]; };
+#include "fixtures/table_vectors.inc"
+static const TableVector kTableVectors[] = { TABLE_VECTORS };
+
+// The C++ table engine reproduces the Python reference (float32 vs float64: <= 2 counts).
+static void test_table_engine_vectors() {
+    int checked = 0;
+    float worst = 0.f;
+    for (const TableVector& t : kTableVectors) {
+        const ColorProfile* cp = find_color_profile(t.id);
+        CHECK(cp != nullptr);
+        if (!cp) continue;
+        const auto* e = static_cast<const HueTableEngine*>(cp->engine);
+        float v[5];
+        if (t.mode == 0) e->mapXY(t.a, t.b, t.bri, v); else e->mapMired(t.a, t.bri, v);
+        for (int c = 0; c < 5; ++c) {
+            float d = std::fabs(v[c] - t.expected[c]);
+            if (d > worst) worst = d;
+            if (d > 2.f) std::fprintf(stderr, "  vector %d mode %d (%g,%g)@%g ch%d: %g vs %g\n", checked, t.mode, t.a, t.b, t.bri, c, v[c], t.expected[c]);
+            CHECK(d <= 2.f);
+        }
+        ++checked;
+    }
+    std::printf("table vectors: %d checked, worst deviation %.3f counts\n", checked, worst);
+}
+
+// Measured Hue values (hue-strip-research): red @254 -> FED9 00B1 0000 01AD 0000; off -> zeros; RGB path.
+static void test_table_engine_requests() {
+    const StripProfile* sp = find_strip_profile("hue-omniglow");
+    CHECK(sp != nullptr && std::strcmp(sp->color->id, "hue-omniglow-table") == 0);
+    if (!sp) return;
+    const ColorEngine* e = sp->color->engine;
+    RawPixel p;
+    CHECK(e->map(ColorRequest::XY(0.6915f, 0.3083f, 1.f), p));
+    // Gamut corner: bilinear on the 0.005 grid, within 1 % of full scale of the measured frame.
+    CHECK(std::abs(static_cast<int>(p.red) - 0xFED9) <= 655 && std::abs(static_cast<int>(p.green) - 0x00B1) <= 655 &&
+          p.blue == 0 && std::abs(static_cast<int>(p.warm_white) - 0x01AD) <= 655 && p.cold_white == 0);
+    CHECK(e->map(ColorRequest::XY(0.3f, 0.3f, 0.f), p));
+    CHECK(p.red == 0 && p.green == 0 && p.blue == 0 && p.warm_white == 0 && p.cold_white == 0);
+    float x, y;
+    HueTableEngine::rgbToXY(1.f, 0.f, 0.f, x, y);
+    CHECK(std::fabs(x - 0.7006f) < 0.001f && std::fabs(y - 0.2993f) < 0.001f);
+    CHECK(e->map(ColorRequest::RGB8(255, 0, 0, 1.f), p));
+    CHECK(p.red > 60000 && p.blue < 1000);
+    CHECK(e->map(ColorRequest::Mired(370, 1.f), p));
+    CHECK(p.warm_white > 40000);
+}
+
 int main() {
+    test_table_engine_vectors();
+    test_table_engine_requests();
     test_golden_roundtrip();
     test_golden_content();
     test_encoder_limits();
