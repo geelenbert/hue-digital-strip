@@ -15,6 +15,18 @@ namespace hue_strip {
 
 class ColorEngine;
 
+// Hue gradient scene presets measured on a genuine controller for one strip type:
+// channel values per unit at full brightness, far end first (unit N-1 ... unit 0).
+struct GradientScene {
+    const char* name;              // Zigbee2MQTT gradient_scene name, e.g. "blossom"
+    const uint16_t* frame;         // units * 5 values
+};
+struct GradientSet {
+    uint8_t units;                 // units per frame (24 on the measured strips)
+    uint16_t count;
+    const GradientScene* scenes;
+};
+
 enum class ProfileStatus : uint8_t { kExperimental, kValidated, kDeprecated };
 
 struct ColorProfile {
@@ -24,7 +36,11 @@ struct ColorProfile {
     const ColorEngine* engine;     // stateless, statically allocated
     const char* dataset;           // measurement dataset reference ("" if none)
     const char* limitations;
+    const GradientSet* gradients;  // measured gradient scenes (nullptr if none)
 };
+
+// Gradient scene of a colour profile by name (nullptr if unknown).
+const GradientScene* find_gradient_scene(const ColorProfile& profile, const char* name);
 
 struct StripProfile {
     const char* id;                // e.g. "hue-omniglow"

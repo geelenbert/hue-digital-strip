@@ -16,6 +16,7 @@
 #include <cstdint>
 
 #include "hue_strip/color_engine.h"
+#include "hue_strip/profile.h"
 
 namespace hue_strip {
 
@@ -46,6 +47,11 @@ public:
     void mapXY(float x, float y, float hue_bri, float out[5]) const;
     void mapMired(float mired, float hue_bri, float out[5]) const;
     static void rgbToXY(float r, float g, float b, float& x, float& y);
+    // Render a measured gradient scene onto n units (unit 0 nearest the controller):
+    // resampled linearly along the strip, each channel dimmed with its dimming curve.
+    // brightness: relative 0..1 (0 = off).
+    void renderGradient(const GradientSet& set, const GradientScene& scene, float brightness, RawPixel* out,
+                        size_t n) const;
 
 private:
     float fv(float b, int c) const;

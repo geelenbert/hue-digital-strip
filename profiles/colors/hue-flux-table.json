@@ -7,5 +7,6 @@
   "engine": "hue_table",
   "table": "tables/hue-flux-table.json",
   "dataset": "hue-strip-research session F1 (Flux controller B, fw 1.163.5)",
-  "limitations": "Reproduces the measured Hue Flux calibration digitally (held-out results in hue-strip-research datasets/flux_table_holdout.json). Not optically verified. On the Flux the white channels are used the other way round from the OmniGlow. Driving a strip from this library has not been tested on hardware yet."
+  "limitations": "Reproduces the measured Hue Flux calibration digitally (held-out results in hue-strip-research datasets/flux_table_holdout.json). Not optically verified. On the Flux the white channels are used the other way round from the OmniGlow. Driving a strip from this library has not been tested on hardware yet.",
+  "gradients": "gradients/hue-gradient-frames-flux.json"
 }

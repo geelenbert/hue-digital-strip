@@ -138,6 +138,28 @@ void HueTableEngine::rgbToXY(float r, float g, float b, float& x, float& y) {
     x = X / s; y = Y / s;
 }
 
+void HueTableEngine::renderGradient(const GradientSet& set, const GradientScene& scene, float brightness,
+                                    RawPixel* out, size_t n) const {
+    const float bri = clampf(brightness, 0.f, 1.f);
+    float hb = bri * 254.f;
+    if (hb > 0.f && hb < 1.f) hb = 1.f;
+    const int m = set.units;
+    for (size_t k = 0; k < n; ++k) {
+        if (bri <= 0.f || m == 0) { out[k] = RawPixel{}; continue; }
+        // position in sample space, 0 = far end (first sample)
+        const float p = (n > 1 && m > 1) ? static_cast<float>(n - 1 - k) / static_cast<float>(n - 1) * (m - 1) : 0.f;
+        int i = static_cast<int>(p);
+        if (i > m - 2) i = m > 1 ? m - 2 : 0;
+        const float t = m > 1 ? p - i : 0.f;
+        const uint16_t* a = scene.frame + i * 5;
+        const uint16_t* b = scene.frame + (m > 1 ? (i + 1) : i) * 5;
+        for (int c = 0; c < 5; ++c) {
+            const float v = (a[c] + (static_cast<float>(b[c]) - a[c]) * t) * fv(hb, c);
+            out[k].set_channel(c, toU16(v));
+        }
+    }
+}
+
 bool HueTableEngine::map(const ColorRequest& req, RawPixel& out) const {
     if (req.mode == ColorMode::kRaw) { out = req.raw; return true; }
     const float bri = clampf(req.brightness, 0.f, 1.f);

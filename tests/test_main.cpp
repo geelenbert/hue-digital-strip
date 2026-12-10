@@ -182,7 +182,34 @@ static void test_table_engine_requests() {
     CHECK(p.warm_white > 40000);
 }
 
+// Gradient scenes: at 24 units and full brightness the render reproduces the captured frame.
+static void test_gradients() {
+    for (const char* id : {"hue-omniglow-table", "hue-flux-table"}) {
+        const ColorProfile* cp = find_color_profile(id);
+        CHECK(cp && cp->gradients && cp->gradients->count == 75);
+        if (!cp || !cp->gradients) continue;
+        const GradientScene* sc = find_gradient_scene(*cp, "blossom");
+        CHECK(sc != nullptr);
+        if (!sc) continue;
+        const auto* e = static_cast<const HueTableEngine*>(cp->engine);
+        RawPixel out[24];
+        e->renderGradient(*cp->gradients, *sc, 1.f, out, 24);
+        // unit 0 = nearest the controller = last sample; unit 23 = first sample
+        for (int c = 0; c < 5; ++c) {
+            CHECK(out[23].channel(c) == sc->frame[c]);
+            CHECK(out[0].channel(c) == sc->frame[23 * 5 + c]);
+        }
+        RawPixel nine[9];
+        e->renderGradient(*cp->gradients, *sc, 1.f, nine, 9);
+        for (int c = 0; c < 5; ++c) CHECK(nine[8].channel(c) == sc->frame[c] && nine[0].channel(c) == sc->frame[23 * 5 + c]);
+        e->renderGradient(*cp->gradients, *sc, 0.f, nine, 9);
+        CHECK(nine[4].red == 0 && nine[4].cold_white == 0);
+    }
+    CHECK(find_gradient_scene(*find_color_profile("hue-omniglow-table"), "no-such-scene") == nullptr);
+}
+
 int main() {
+    test_gradients();
     test_table_engine_vectors();
     test_table_engine_requests();
     test_golden_roundtrip();
