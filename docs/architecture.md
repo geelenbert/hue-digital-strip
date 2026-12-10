@@ -47,7 +47,8 @@ See `profiles/protocols/hue-digital-v1.json`.
 - Hue colour mapping: `hue-omniglow-table` v0.1.0 reproduces the measured OmniGlow
   calibration (held-out p95 0.3–1.4 % FS, max ~7 % next to the warm-white primary and
   ~1 % at the gamut corners, where a 0.005 grid is coarse). Flux table pending.
-  hs mode, gradients and effects are not part of the table engine.
+  Gradient scenes: measured frames per type (`renderGradient`). hs mode and effects are
+  handled by the integration.
 - Line timing for transmission is taken from upstream measurements and our
   sniffer through a divider; driving a strip from this library is untested.
 - Flux: captured (24 units on 4 m, 166 mm segments, controller-specific tail); table pending.
