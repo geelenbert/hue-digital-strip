@@ -23,7 +23,7 @@ colour request (CIE xy / mired / RGB) + brightness
 The tables were measured on genuine controllers in
 [hue-strip-research](https://github.com/geelenbert/hue-strip-research). That repository
 explains how the colours are made, with figures:
-[docs/colour-model.md](https://github.com/geelenbert/hue-strip-research/blob/research/s1-analysis/docs/colour-model.md).
+[docs/colour-model.md](https://github.com/geelenbert/hue-strip-research/blob/main/docs/colour-model.md).
 
 ## Status
 
