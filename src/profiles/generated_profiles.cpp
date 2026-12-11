@@ -6,10 +6,14 @@
 #include "hue_strip/table_engine.h"
 
 namespace hue_strip {
+#ifndef HUE_STRIP_EXCLUDE_HUE_FLUX_TABLE
 extern const HueTableData kTable_hue_flux_table;
-extern const HueTableData kTable_hue_omniglow_table;
 extern const GradientSet kGradients_hue_flux_table;
+#endif
+#ifndef HUE_STRIP_EXCLUDE_HUE_OMNIGLOW_TABLE
+extern const HueTableData kTable_hue_omniglow_table;
 extern const GradientSet kGradients_hue_omniglow_table;
+#endif
 namespace {
 
 const uint8_t khue_digital_v1_order[] = {0, 1, 2, 3, 4};
@@ -23,28 +27,51 @@ const ProtocolProfile khue_digital_v1 = {
 const GenericRgbcctEngine kgeneric_rgbcct_experimental_engine(153, 500);
 const ColorProfile kgeneric_rgbcct_experimental = {"generic-rgbcct-experimental", "0.1.0", ProfileStatus::kExperimental, &kgeneric_rgbcct_experimental_engine, "", "NOT the Philips Hue mapping. Generic placeholder: RGB scaled by brightness^2.2, linear warm/cold split for CCT, no XY support.", nullptr};
 
+#ifndef HUE_STRIP_EXCLUDE_HUE_FLUX_TABLE
 const HueTableEngine khue_flux_table_engine(kTable_hue_flux_table, "hue-flux-table");
 const ColorProfile khue_flux_table = {"hue-flux-table", "0.1.0", ProfileStatus::kExperimental, &khue_flux_table_engine, "hue-strip-research session F1 (Flux controller B, fw 1.163.5)", "Reproduces the measured Hue Flux calibration digitally (held-out results in hue-strip-research datasets/flux_table_holdout.json). Not optically verified. On the Flux the white channels are used the other way round from the OmniGlow. Driving a strip from this library has not been tested on hardware yet.", &kGradients_hue_flux_table};
+#endif
 
+#ifndef HUE_STRIP_EXCLUDE_HUE_OMNIGLOW_TABLE
 const HueTableEngine khue_omniglow_table_engine(kTable_hue_omniglow_table, "hue-omniglow-table");
 const ColorProfile khue_omniglow_table = {"hue-omniglow-table", "0.1.0", ProfileStatus::kExperimental, &khue_omniglow_table_engine, "hue-strip-research sessions S1-S8 (OmniGlow controller A, fw 1.163.5)", "Reproduces the measured Hue OmniGlow calibration digitally (held-out p95 0.3-1.4 % of full scale, max ~7 % next to the warm-white primary). Not optically verified. hs mode, effects and gradients are handled by the integration, not by this table. Driving a strip from this library has not been tested on hardware yet.", &kGradients_hue_omniglow_table};
+#endif
 
 const RawColorEngine kraw_engine;
 const ColorProfile kraw = {"raw", "0.1.0", ProfileStatus::kValidated, &kraw_engine, "", "Raw physical channel values only; no colour mapping, gamma or brightness.", nullptr};
 
+#ifndef HUE_STRIP_EXCLUDE_HUE_FLUX_TABLE
+#define HS_COLOR_hue_flux &khue_flux_table
+#else
+#define HS_COLOR_hue_flux &kraw
+#endif
 const StripProfile khue_flux = {"hue-flux", "0.1.0", ProfileStatus::kExperimental,
-    &khue_digital_v1, &khue_flux_table, 166,
+    &khue_digital_v1, HS_COLOR_hue_flux, 166,
     "Philips Hue Flux lightstrip", "",
     "Colour: measured calibration table hue-flux-table (experimental). 24 units on 4 m (166 mm segments). Flux controller B sends tail 03 4d 34 dd 74 08; the shared protocol profile uses the OmniGlow controller A tail \u2014 whether a strip checks the tail is untested. Driving a strip from this library has not been tested on hardware."};
 
+#ifndef HUE_STRIP_EXCLUDE_HUE_OMNIGLOW_TABLE
+#define HS_COLOR_hue_omniglow &khue_omniglow_table
+#else
+#define HS_COLOR_hue_omniglow &kraw
+#endif
 const StripProfile khue_omniglow = {"hue-omniglow", "0.2.0", ProfileStatus::kExperimental,
-    &khue_digital_v1, &khue_omniglow_table, 125,
+    &khue_digital_v1, HS_COLOR_hue_omniglow, 125,
     "Philips Hue OmniGlow lightstrip", "1.163.5 (captures on controller OmniGlow controller A)",
     "Protocol encoding reproduces captured frames (golden vectors). Colour: measured calibration table hue-omniglow-table (experimental). Driving a strip from this library has not been tested on hardware. Segment length 125 mm (owner's cutting interval; 24 units on 3 m). The 6-byte tail is controller-specific (OmniGlow controller A value used)."};
 
 const StripProfile* const kStrips[] = {&khue_flux, &khue_omniglow};
 const ProtocolProfile* const kProtocols[] = {&khue_digital_v1};
-const ColorProfile* const kColors[] = {&kgeneric_rgbcct_experimental, &khue_flux_table, &khue_omniglow_table, &kraw};
+const ColorProfile* const kColors[] = {
+    &kgeneric_rgbcct_experimental,
+#ifndef HUE_STRIP_EXCLUDE_HUE_FLUX_TABLE
+    &khue_flux_table,
+#endif
+#ifndef HUE_STRIP_EXCLUDE_HUE_OMNIGLOW_TABLE
+    &khue_omniglow_table,
+#endif
+    &kraw,
+};
 
 }  // namespace
 

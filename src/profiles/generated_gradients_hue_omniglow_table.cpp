@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Hue gradient scenes measured on a genuine controller (omniglow), 24 units, far end first.
 #include "hue_strip/profile.h"
+#ifndef HUE_STRIP_EXCLUDE_HUE_OMNIGLOW_TABLE
 
 namespace hue_strip {
 namespace {
@@ -613,3 +614,4 @@ extern const GradientSet kGradients_hue_omniglow_table;
 const GradientSet kGradients_hue_omniglow_table = {24, 75, kScenes};
 
 }  // namespace hue_strip
+#endif  // HUE_STRIP_EXCLUDE_HUE_OMNIGLOW_TABLE

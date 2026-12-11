@@ -48,7 +48,13 @@ float HueTableEngine::fv(float b, int c) const {
 }
 
 void HueTableEngine::node(int i, int j, float b, float out[5]) const {
-    const int k = j * d_.nx + i;
+    // nearest stored row/node (queries are gamut-clamped first, so this only touches the margin)
+    while (j > 0 && d_.row_count[j] == 0) --j;
+    while (j < d_.ny - 1 && d_.row_count[j] == 0) ++j;
+    int di = i - static_cast<int>(d_.row_start[j]);
+    if (di < 0) di = 0;
+    if (di > static_cast<int>(d_.row_count[j]) - 1) di = static_cast<int>(d_.row_count[j]) - 1;
+    const uint32_t k = d_.row_offset[j] + static_cast<uint32_t>(di);
     const uint16_t* v = d_.v254 + k * 5;
     const float bs = d_.bsat_centi[k] / 100.f;
     for (int c = 0; c < 5; ++c) {

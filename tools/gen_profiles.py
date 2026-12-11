@@ -95,6 +95,11 @@ def load(kind_dir: str, kind: str) -> list[dict]:
     return out
 
 
+def excl(c: dict) -> str:
+    """Preprocessor macro that leaves a measured table (and its gradients) out of the build."""
+    return f"HUE_STRIP_EXCLUDE_{ident(c['id']).upper()}"
+
+
 def gen_profiles() -> str:
     protos, colors, strips = load("protocols", "protocol"), load("colors", "color"), load("strips", "strip")
     pids, cids = {p["id"] for p in protos}, {c["id"] for c in colors}
@@ -106,8 +111,12 @@ def gen_profiles() -> str:
          "// SPDX-License-Identifier: MIT",
          '#include <cstring>', '#include "hue_strip/color_engine.h"', '#include "hue_strip/profile.h"',
          '#include "hue_strip/table_engine.h"', "", "namespace hue_strip {"]
-    L += [f"extern const HueTableData kTable_{ident(c['id'])};" for c in colors if c["engine"] == "hue_table"]
-    L += [f"extern const GradientSet kGradients_{ident(c['id'])};" for c in colors if c.get("gradients")]
+    for c in colors:
+        if c["engine"] == "hue_table":
+            L += [f"#ifndef {excl(c)}", f"extern const HueTableData kTable_{ident(c['id'])};"]
+            if c.get("gradients"):
+                L.append(f"extern const GradientSet kGradients_{ident(c['id'])};")
+            L.append("#endif")
     L += ["namespace {", ""]
     for p in protos:
         n = ident(p["id"])
@@ -125,6 +134,7 @@ def gen_profiles() -> str:
     for c in colors:
         n = ident(c["id"])
         if c["engine"] == "hue_table":
+            L.append(f"#ifndef {excl(c)}")
             L.append(f"const HueTableEngine k{n}_engine(kTable_{n}, {cstr(c['id'])});")
         elif c["engine"] == "generic_rgbcct":
             prm = c.get("params", {})
@@ -133,16 +143,32 @@ def gen_profiles() -> str:
             L.append(f"const {ENGINES[c['engine']]} k{n}_engine;")
         grad = f"&kGradients_{n}" if c.get("gradients") else "nullptr"
         L += [f"const ColorProfile k{n} = {{{cstr(c['id'])}, {cstr(c['version'])}, ProfileStatus::{STATUS[c['status']]}, "
-              f"&k{n}_engine, {cstr(c.get('dataset', ''))}, {cstr(c['limitations'])}, {grad}}};", ""]
+              f"&k{n}_engine, {cstr(c.get('dataset', ''))}, {cstr(c['limitations'])}, {grad}}};"]
+        if c["engine"] == "hue_table":
+            L.append("#endif")
+        L.append("")
+    cmap = {c["id"]: c for c in colors}
     for s in strips:
         n = ident(s["id"])
+        col = cmap[s["color"]]
+        if col["engine"] == "hue_table":  # excluded table -> raw profile (frames still valid, no colour mapping)
+            L += [f"#ifndef {excl(col)}", f"#define HS_COLOR_{n} &k{ident(col['id'])}", "#else",
+                  f"#define HS_COLOR_{n} &kraw", "#endif"]
+        else:
+            L.append(f"#define HS_COLOR_{n} &k{ident(col['id'])}")
         L += [f"const StripProfile k{n} = {{{cstr(s['id'])}, {cstr(s['version'])}, ProfileStatus::{STATUS[s['status']]},",
-              f"    &k{ident(s['protocol'])}, &k{ident(s['color'])}, {s['segment_length_mm']},",
+              f"    &k{ident(s['protocol'])}, HS_COLOR_{n}, {s['segment_length_mm']},",
               f"    {cstr(', '.join(s['products']))}, {cstr(s.get('controller_firmware', ''))},",
               f"    {cstr(s['limitations'])}}};", ""]
     L += ["const StripProfile* const kStrips[] = {" + ", ".join(f"&k{ident(s['id'])}" for s in strips) + "};",
           "const ProtocolProfile* const kProtocols[] = {" + ", ".join(f"&k{ident(p['id'])}" for p in protos) + "};",
-          "const ColorProfile* const kColors[] = {" + ", ".join(f"&k{ident(c['id'])}" for c in colors) + "};",
+          "const ColorProfile* const kColors[] = {"]
+    for c in colors:
+        if c["engine"] == "hue_table":
+            L += [f"#ifndef {excl(c)}", f"    &k{ident(c['id'])},", "#endif"]
+        else:
+            L.append(f"    &k{ident(c['id'])},")
+    L += ["};",
           "", "}  // namespace", "",
           "size_t strip_profile_count() { return sizeof(kStrips) / sizeof(kStrips[0]); }",
           "const StripProfile* strip_profile_at(size_t i) { return i < strip_profile_count() ? kStrips[i] : nullptr; }",
@@ -197,10 +223,34 @@ def gen_table(color: dict) -> str:
          "// SPDX-License-Identifier: MIT",
          f"// Source: {t['source']['controller']}, firmware {t['source']['firmware']}, sessions "
          + ", ".join(t["source"]["sessions"]),
-         '#include "hue_strip/table_engine.h"', "", "namespace hue_strip {", "namespace {"]
+         '#include "hue_strip/table_engine.h"', f"#ifndef {excl(color)}", "", "namespace hue_strip {", "namespace {"]
     L += _arr("float", "kCurve", (flt(c) for row in t["brightness_curve"] for c in row), 10)
-    L += _arr("uint16_t", "kV254", (c for v in g["v254"] for c in v))
-    L += _arr("uint16_t", "kBsat", (int(round(b * 100)) for b in g["bsat"]))
+    gm = t["gamut"]
+
+    def inside(x, y):
+        def sgn(p1, p2, p3):
+            return (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1])
+        d = [sgn((x, y), gm[0], gm[1]), sgn((x, y), gm[1], gm[2]), sgn((x, y), gm[2], gm[0])]
+        return not (any(v < 0 for v in d) and any(v > 0 for v in d))
+    nx, ny = g["nx"], g["ny"]
+    ins = [[inside(g["x0"] + i * g["step"], g["y0"] + j * g["step"]) for i in range(nx)] for j in range(ny)]
+    rs, rc, ro, xyv, bsv = [], [], [], [], []
+    for j in range(ny):
+        cols = [i for i in range(nx) if any(ins[jj][ii] for jj in range(j - 2, j + 3) if 0 <= jj < ny
+                                            for ii in range(i - 2, i + 3) if 0 <= ii < nx)]
+        if cols:
+            a, b = min(cols), max(cols)
+        else:
+            a, b = 0, -1
+        rs.append(a); rc.append(b - a + 1); ro.append(len(bsv))
+        for i in range(a, b + 1):
+            xyv += g["v254"][j * nx + i]
+            bsv.append(int(round(g["bsat"][j * nx + i] * 100)))
+    L += _arr("uint16_t", "kRowStart", rs)
+    L += _arr("uint16_t", "kRowCount", rc)
+    L += _arr("uint32_t", "kRowOffset", ro)
+    L += _arr("uint16_t", "kV254", xyv)
+    L += _arr("uint16_t", "kBsat", bsv)
     L += _arr("uint16_t", "kMireds", ct["mireds"])
     L += _arr("uint16_t", "kCt254", (c for v in ct["v254"] for c in v))
     L += _arr("uint16_t", "kKnots", knots)
@@ -212,9 +262,10 @@ def gen_table(color: dict) -> str:
           f"extern const HueTableData kTable_{n};",
           f"const HueTableData kTable_{n} = {{",
           "    {" + ", ".join(f"{{{flt(p[0])}, {flt(p[1])}}}" for p in gm) + "},",
-          f"    kCurve, {flt(g['x0'])}, {flt(g['y0'])}, {flt(g['step'])}, {g['nx']}, {g['ny']}, kV254, kBsat,",
+          f"    kCurve, {flt(g['x0'])}, {flt(g['y0'])}, {flt(g['step'])}, {g['nx']}, {g['ny']},",
+          "    kRowStart, kRowCount, kRowOffset, kV254, kBsat,",
           f"    {len(ct['mireds'])}, kMireds, kCt254, {len(knots)}, kKnots, kKnotOff, kKnotLevels, kKnotVals}};",
-          "", "}  // namespace hue_strip", ""]
+          "", "}  // namespace hue_strip", f"#endif  // {excl(color)}", ""]
     return "\n".join(L)
 
 
@@ -225,14 +276,15 @@ def gen_gradients(color: dict) -> str:
     L = ["// GENERATED by tools/gen_profiles.py from " + color["gradients"] + " — DO NOT EDIT.",
          "// SPDX-License-Identifier: MIT",
          f"// Hue gradient scenes measured on a genuine controller ({g['type']}), {g['units']} units, far end first.",
-         '#include "hue_strip/profile.h"', "", "namespace hue_strip {", "namespace {"]
+         '#include "hue_strip/profile.h"', f"#ifndef {excl(color)}", "", "namespace hue_strip {", "namespace {"]
     for i, sc in enumerate(names):
         L += _arr("uint16_t", f"kF{i}", (v for u in g["scenes"][sc] for v in u), 25)
     L.append("const GradientScene kScenes[] = {")
     L += [f"    {{{cstr(sc)}, kF{i}}}," for i, sc in enumerate(names)]
     L += ["};", "}  // namespace", "",
           f"extern const GradientSet kGradients_{n};",
-          f"const GradientSet kGradients_{n} = {{{g['units']}, {len(names)}, kScenes}};", "", "}  // namespace hue_strip", ""]
+          f"const GradientSet kGradients_{n} = {{{g['units']}, {len(names)}, kScenes}};", "", "}  // namespace hue_strip",
+          f"#endif  // {excl(color)}", ""]
     return "\n".join(L)
 
 

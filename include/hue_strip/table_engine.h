@@ -25,8 +25,13 @@ struct HueTableData {
     const float* bcurve;          // 255 x 5, f_c(b), f(254) = 1
     float x0, y0, step;
     uint16_t nx, ny;
-    const uint16_t* v254;         // nx*ny*5 (row-major: j*nx + i)
-    const uint16_t* bsat_centi;   // nx*ny, brightness*100 at which the frame freezes (25400 = never)
+    // Row-compact grid: row j stores nodes i = row_start[j] .. row_start[j] + row_count[j] - 1
+    // (nodes inside gamut C plus a two-node margin) at v254[(row_offset[j] + i - row_start[j]) * 5].
+    const uint16_t* row_start;
+    const uint16_t* row_count;
+    const uint32_t* row_offset;
+    const uint16_t* v254;         // stored nodes * 5
+    const uint16_t* bsat_centi;   // stored nodes, brightness*100 at which the frame freezes (25400 = never)
     uint16_t n_mireds;
     const uint16_t* mireds;       // ascending
     const uint16_t* ct254;        // n_mireds*5

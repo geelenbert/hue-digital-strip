@@ -45,3 +45,15 @@ and validation results (enforced once the first fitted profile exists).
 `tools/gen_profiles.py` turns each table into `src/profiles/generated_table_<id>.cpp`
 and writes reference vectors (`tests/fixtures/table_vectors.inc`) from a Python
 port of the engine; the host tests require the C++ engine to match within 2 counts.
+
+### Flash size and selecting strip types
+
+The xy grid is stored row-compact: only nodes inside gamut C plus a two-node margin,
+about half of the full grid. Each strip type costs about 160 KB of flash (table plus
+gradient scenes). Leave a type out with a build flag. Strips of that type then fall back
+to the raw profile (frames stay valid, but there is no colour mapping):
+
+```
+-D HUE_STRIP_EXCLUDE_HUE_FLUX_TABLE       # build without the Flux table
+-D HUE_STRIP_EXCLUDE_HUE_OMNIGLOW_TABLE   # build without the OmniGlow table
+```
