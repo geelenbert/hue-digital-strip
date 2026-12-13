@@ -144,7 +144,7 @@ void HueTableEngine::rgbToXY(float r, float g, float b, float& x, float& y) {
     x = X / s; y = Y / s;
 }
 
-void HueTableEngine::renderGradient(const GradientSet& set, const GradientScene& scene, float brightness,
+bool HueTableEngine::renderGradient(const GradientSet& set, const GradientScene& scene, float brightness,
                                     RawPixel* out, size_t n) const {
     const float bri = clampf(brightness, 0.f, 1.f);
     float hb = bri * 254.f;
@@ -164,6 +164,7 @@ void HueTableEngine::renderGradient(const GradientSet& set, const GradientScene&
             out[k].set_channel(c, toU16(v));
         }
     }
+    return true;
 }
 
 bool HueTableEngine::map(const ColorRequest& req, RawPixel& out) const {
