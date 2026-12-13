@@ -316,12 +316,15 @@ def _inside_tri(gm, x, y):
 def compact_grid(gm, x0, y0, step, nx, ny, values, margin=2):
     """Row-compact a full grid (values[j][i] = 5 numbers): per row the nodes within `margin`
     nodes of the gamut. Returns dict(step, nx, ny, rs, rc, ro, v[flat])."""
-    ins = [[_inside_tri(gm, x0 + i * step, y0 + j * step) for i in range(nx)] for j in range(ny)]
+    # A node is stored when one of its four cells intersects the gamut (sampled 9 x 9 per
+    # cell): exactly the nodes bilinear interpolation of a gamut-clamped query can touch.
+    cell = [[any(_inside_tri(gm, x0 + (i + a / 8) * step, y0 + (j + b / 8) * step) for a in range(9) for b in range(9))
+             for i in range(nx - 1)] for j in range(ny - 1)]
     rs, rc, ro, flat = [], [], [], []
     n = 0
     for j in range(ny):
-        cols = [i for i in range(nx) if any(ins[jj][ii] for jj in range(j - margin, j + margin + 1) if 0 <= jj < ny
-                                            for ii in range(i - margin, i + margin + 1) if 0 <= ii < nx)]
+        cols = [i for i in range(nx) if any(cell[jj][ii] for jj in (j - 1, j) if 0 <= jj < ny - 1
+                                            for ii in (i - 1, i) if 0 <= ii < nx - 1)]
         a, b = (min(cols), max(cols)) if cols else (0, -1)
         rs.append(a); rc.append(b - a + 1); ro.append(n)
         for i in range(a, b + 1):
