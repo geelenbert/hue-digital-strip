@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 #include "hue_strip/dimgrid_engine.h"
 
+#include "hue_strip/profile.h"
+
 #include <cmath>
 
 namespace hue_strip {
@@ -145,6 +147,56 @@ void HueDimGridEngine::mapXY(float x, float y, float b, float out[5]) const {
     if (ym <= yh + 1e-6f) { for (int c = 0; c < 5; ++c) out[c] = V[c]; return; }
     const float t = clampf((yt - yh) / (ym - yh), 0.f, 1.f);
     for (int c = 0; c < 5; ++c) out[c] = vh[c] + (V[c] - vh[c]) * t;
+}
+
+float HueDimGridEngine::briForLum(float x, float y, float target) const {
+    float v[5];
+    mapXY(x, y, 254.f, v);
+    if (lum(v) <= target) return 254.f;
+    float lo = 1.f, hi = 254.f;
+    for (int it = 0; it < 24; ++it) {
+        const float mid = (lo + hi) * 0.5f;
+        mapXY(x, y, mid, v);
+        if (lum(v) < target) lo = mid; else hi = mid;
+    }
+    return lo;
+}
+
+bool HueDimGridEngine::renderGradient(const GradientSet& set, const GradientScene& scene, float brightness,
+                                      RawPixel* out, size_t n) const {
+    if (scene.points == nullptr) return ct_.renderGradient(set, scene, brightness, out, n);
+    const float bri = clampf(brightness, 0.f, 1.f);
+    const int m = set.units;
+    float hb = bri * 254.f;
+    if (hb > 0.f && hb < 1.f) hb = 1.f;
+    const int bi = static_cast<int>(hb);
+    const float ft = hb - static_cast<float>(bi);
+    const float fb = d_.F[bi] + (d_.F[bi < 254 ? bi + 1 : 254] - d_.F[bi]) * ft;
+    const float scale = d_.F[254] > 0.f ? fb / d_.F[254] : 0.f;
+    for (size_t k = 0; k < n; ++k) {
+        if (bri <= 0.f || m == 0) { out[k] = RawPixel{}; continue; }
+        const float p = (n > 1 && m > 1) ? static_cast<float>(n - 1 - k) / static_cast<float>(n - 1) * (m - 1) : 0.f;
+        int i = static_cast<int>(p);
+        if (i > m - 2) i = m > 1 ? m - 2 : 0;
+        const int j = m > 1 ? i + 1 : i;
+        const float t = m > 1 ? p - i : 0.f;
+        const float* a = scene.points + i * 3;
+        const float* b = scene.points + j * 3;
+        const float x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, Y = a[2] + (b[2] - a[2]) * t;
+        float u[5];
+        for (int c = 0; c < 5; ++c)
+            u[c] = scene.frame[i * 5 + c] + (static_cast<float>(scene.frame[j * 5 + c]) - scene.frame[i * 5 + c]) * t;
+        const float yc = lum(u);
+        const float target = Y * scale;
+        if (target <= 0.f) { out[k] = RawPixel{}; continue; }
+        if (target >= yc) { for (int c = 0; c < 5; ++c) out[k].set_channel(c, toU16(u[c])); continue; }
+        float e254[5], v[5];
+        mapXY(x, y, briForLum(x, y, yc), e254);
+        mapXY(x, y, briForLum(x, y, target), v);
+        const float w = yc > 0.f ? target / yc : 0.f;
+        for (int c = 0; c < 5; ++c) out[k].set_channel(c, toU16(v[c] + (u[c] - e254[c]) * w));
+    }
+    return true;
 }
 
 bool HueDimGridEngine::map(const ColorRequest& req, RawPixel& out) const {

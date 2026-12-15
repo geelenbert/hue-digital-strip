@@ -54,10 +54,13 @@ public:
         : d_(data), ct_(ct), id_(id) {}
     bool map(const ColorRequest& req, RawPixel& out) const override;
     const char* id() const override { return id_; }
+    // Scenes with points (measured rule, hue-strip-research G3/G6): target luminance
+    // t = Y_uncapped * F(b) / F(254). A unit whose t reaches the luminance Yc of its measured
+    // full-brightness frame sends that frame; otherwise mapXY(x, y, b_t) with b_t giving t,
+    // plus the frame's residual against the uniform-colour model scaled by t / Yc.
+    // Scenes without points: the per-channel dimming of the CT table engine.
     bool renderGradient(const GradientSet& set, const GradientScene& scene, float brightness, RawPixel* out,
-                        size_t n) const override {
-        return ct_.renderGradient(set, scene, brightness, out, n);
-    }
+                        size_t n) const override;
 
     // xy request at Hue brightness hue_bri (1..254) -> channel values (float counts).
     void mapXY(float x, float y, float hue_bri, float out[5]) const;
@@ -67,6 +70,7 @@ private:
     void unclamped(float x, float y, float b, float out[5]) const;
     void dev(float x, float y, float b, float out[5]) const;
     float lum(const float v[5]) const;
+    float briForLum(float x, float y, float target) const;
 
     const HueDimGridData& d_;
     const HueTableEngine& ct_;

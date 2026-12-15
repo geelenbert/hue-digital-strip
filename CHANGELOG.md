@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- Hue gradient lightstrip (LCX004): strip profile `hue-gradient`, protocol
+  `hue-digital-gradient-v1` (1-byte tail `00`), colour profile `hue-gradient-table` with the
+  new `HueDimGridEngine` (engine `hue_dimgrid`: brightness-dependent mix, clamp transition
+  to the maximum mix), 75 scenes with points for non-proportional scene dimming
+  (hue-strip-research G1–G6).
+- `ColorEngine::renderGradient` is virtual (no cast to a concrete engine needed);
+  `GradientScene::points` (optional).
+- Generator: dimgrid tables row-compacted to the cells that touch the gamut;
+  `HUE_STRIP_EXCLUDE_HUE_GRADIENT_TABLE` leaves the type out (~250 KB).
 - `HueTableEngine` (`hue_table` colour engine): measured calibration tables per strip
   type; xy, mired and RGB (Philips wide-gamut conversion) requests; brightness clamp
   rule; no allocation.

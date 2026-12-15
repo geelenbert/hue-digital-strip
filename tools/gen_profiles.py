@@ -295,10 +295,14 @@ def gen_gradients(color: dict) -> str:
          "// SPDX-License-Identifier: MIT",
          f"// Hue gradient scenes measured on a genuine controller ({g['type']}), {g['units']} units, far end first.",
          '#include "hue_strip/profile.h"', f"#ifndef {excl(color)}", "", "namespace hue_strip {", "namespace {"]
+    pts = g.get("points", {})
     for i, sc in enumerate(names):
         L += _arr("uint16_t", f"kF{i}", (v for u in g["scenes"][sc] for v in u), 25)
+        if sc in pts:
+            L += _arr("float", f"kP{i}", (flt(v) for u in pts[sc] for v in u), 12)
     L.append("const GradientScene kScenes[] = {")
-    L += [f"    {{{cstr(sc)}, kF{i}}}," for i, sc in enumerate(names)]
+    L += [f"    {{{cstr(sc)}, kF{i}, kP{i}}}," if sc in pts else f"    {{{cstr(sc)}, kF{i}}},"
+          for i, sc in enumerate(names)]
     L += ["};", "}  // namespace", "",
           f"extern const GradientSet kGradients_{n};",
           f"const GradientSet kGradients_{n} = {{{g['units']}, {len(names)}, kScenes}};", "", "}  // namespace hue_strip",

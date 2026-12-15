@@ -244,6 +244,22 @@ static void test_gradient_strip() {
     CHECK(b.red >= a.red && b.green >= a.green && b.warm_white >= a.warm_white);
     CHECK(sp->color->engine->map(ColorRequest::XY(0.45f, 0.41f, 0.f), a) && a.red == 0);
     CHECK(sp->color->engine->map(ColorRequest::Mired(370, 1.f), a) && a.cold_white > 40000);  // wire position 5 = warm white on this strip
+    // Scenes carry points (non-proportional scene dimming): full brightness reproduces the
+    // measured frame, lower brightness is darker and monotonic.
+    const ColorProfile* cp = sp->color;
+    const GradientScene* sc = find_gradient_scene(*cp, "savanna_sunset");
+    CHECK(sc != nullptr && sc->points != nullptr);
+    if (!sc) return;
+    RawPixel full[16], half[16], low[16];
+    CHECK(cp->engine->renderGradient(*cp->gradients, *sc, 1.f, full, 16));
+    cp->engine->renderGradient(*cp->gradients, *sc, 0.5f, half, 16);
+    cp->engine->renderGradient(*cp->gradients, *sc, 0.1f, low, 16);
+    for (int u = 0; u < 16; ++u) {
+        for (int c = 0; c < 5; ++c) CHECK(std::abs(static_cast<int>(full[u].channel(c)) - sc->frame[(15 - u) * 5 + c]) <= 700);
+        uint32_t sf = 0, sh = 0, sl = 0;
+        for (int c = 0; c < 5; ++c) { sf += full[u].channel(c); sh += half[u].channel(c); sl += low[u].channel(c); }
+        CHECK(sf >= sh && sh >= sl && sl > 0);
+    }
 }
 
 int main() {
