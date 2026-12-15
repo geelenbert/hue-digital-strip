@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "strip",
+  "id": "hue-gradient",
+  "version": "0.1.0",
+  "status": "experimental",
+  "protocol": "hue-digital-gradient-v1",
+  "color": "hue-gradient-table",
+  "segment_length_mm": 125,
+  "products": [
+    "Philips Hue gradient lightstrip (LCX004, 2 m)"
+  ],
+  "controller_firmware": "1.163.6",
+  "limitations": "16 units on the 2 m strip (125 mm per unit; the strip is not cuttable, extensions untested). Tail 00. Channel positions 3/4 are cold white/blue (see the protocol profile). Driving a strip from this library has not been tested on hardware."
+}

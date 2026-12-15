@@ -20,6 +20,10 @@ class ColorEngine;
 struct GradientScene {
     const char* name;              // Zigbee2MQTT gradient_scene name, e.g. "blossom"
     const uint16_t* frame;         // units * 5 values
+    // Optional (gradient lightstrip): per unit x, y and the uncapped luminance at full
+    // brightness (units * 3, far end first). The controller limits every unit to its
+    // luminance in `frame`, so a scene dims non-proportionally near full brightness.
+    const float* points = nullptr;
 };
 struct GradientSet {
     uint8_t units;                 // units per frame (24 on the measured strips)

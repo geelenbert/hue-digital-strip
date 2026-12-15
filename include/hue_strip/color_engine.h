@@ -8,9 +8,14 @@
 
 #include <cstdint>
 
+#include <cstddef>
+
 #include "hue_strip/pixel.h"
 
 namespace hue_strip {
+
+struct GradientSet;
+struct GradientScene;
 
 enum class ColorMode : uint8_t { kRaw, kRGB16, kXY, kMired };
 
@@ -46,6 +51,12 @@ public:
     // by this engine (out is left unchanged).
     virtual bool map(const ColorRequest& req, RawPixel& out) const = 0;
     virtual const char* id() const = 0;
+    // Render a measured gradient scene of this strip type onto n units (unit 0 nearest the
+    // controller), brightness relative 0..1. Returns false if the engine has no scene support.
+    virtual bool renderGradient(const GradientSet& /*set*/, const GradientScene& /*scene*/, float /*brightness*/,
+                                RawPixel* /*out*/, size_t /*n*/) const {
+        return false;
+    }
 };
 
 // Raw only: everything else is rejected. Used for reverse engineering.

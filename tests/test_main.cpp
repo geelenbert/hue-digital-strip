@@ -6,6 +6,7 @@
 
 #include "hue_strip/strip.h"
 #include "hue_strip/table_engine.h"
+#include "hue_strip/dimgrid_engine.h"
 #include <cmath>
 
 using namespace hue_strip;
@@ -134,7 +135,7 @@ static void test_registry() {
     }
 }
 
-struct TableVector { const char* id; int mode; float a, b, bri; float expected[5]; };
+struct TableVector { const char* id; int kind; int mode; float a, b, bri; float expected[5]; };
 #include "fixtures/table_vectors.inc"
 static const TableVector kTableVectors[] = { TABLE_VECTORS };
 
@@ -146,9 +147,14 @@ static void test_table_engine_vectors() {
         const ColorProfile* cp = find_color_profile(t.id);
         CHECK(cp != nullptr);
         if (!cp) continue;
-        const auto* e = static_cast<const HueTableEngine*>(cp->engine);
         float v[5];
-        if (t.mode == 0) e->mapXY(t.a, t.b, t.bri, v); else e->mapMired(t.a, t.bri, v);
+        if (t.kind == 1) {
+            const auto* e = static_cast<const HueDimGridEngine*>(cp->engine);
+            if (t.mode == 0) e->mapXY(t.a, t.b, t.bri, v); else e->mapMired(t.a, t.bri, v);
+        } else {
+            const auto* e = static_cast<const HueTableEngine*>(cp->engine);
+            if (t.mode == 0) e->mapXY(t.a, t.b, t.bri, v); else e->mapMired(t.a, t.bri, v);
+        }
         for (int c = 0; c < 5; ++c) {
             float d = std::fabs(v[c] - t.expected[c]);
             if (d > worst) worst = d;
@@ -184,32 +190,81 @@ static void test_table_engine_requests() {
 
 // Gradient scenes: at 24 units and full brightness the render reproduces the captured frame.
 static void test_gradients() {
-    for (const char* id : {"hue-omniglow-table", "hue-flux-table"}) {
+    for (const char* id : {"hue-omniglow-table", "hue-flux-table", "hue-gradient-table"}) {
         const ColorProfile* cp = find_color_profile(id);
         CHECK(cp && cp->gradients && cp->gradients->count == 75);
         if (!cp || !cp->gradients) continue;
         const GradientScene* sc = find_gradient_scene(*cp, "blossom");
         CHECK(sc != nullptr);
         if (!sc) continue;
-        const auto* e = static_cast<const HueTableEngine*>(cp->engine);
-        RawPixel out[24];
-        e->renderGradient(*cp->gradients, *sc, 1.f, out, 24);
-        // unit 0 = nearest the controller = last sample; unit 23 = first sample
+        const ColorEngine* e = cp->engine;
+        const int u = cp->gradients->units;
+        std::vector<RawPixel> out(u);
+        CHECK(e->renderGradient(*cp->gradients, *sc, 1.f, out.data(), u));
+        // unit 0 = nearest the controller = last sample; unit u-1 = first sample
         for (int c = 0; c < 5; ++c) {
-            CHECK(out[23].channel(c) == sc->frame[c]);
-            CHECK(out[0].channel(c) == sc->frame[23 * 5 + c]);
+            CHECK(out[u - 1].channel(c) == sc->frame[c]);
+            CHECK(out[0].channel(c) == sc->frame[(u - 1) * 5 + c]);
         }
         RawPixel nine[9];
         e->renderGradient(*cp->gradients, *sc, 1.f, nine, 9);
-        for (int c = 0; c < 5; ++c) CHECK(nine[8].channel(c) == sc->frame[c] && nine[0].channel(c) == sc->frame[23 * 5 + c]);
+        for (int c = 0; c < 5; ++c) CHECK(nine[8].channel(c) == sc->frame[c] && nine[0].channel(c) == sc->frame[(u - 1) * 5 + c]);
         e->renderGradient(*cp->gradients, *sc, 0.f, nine, 9);
         CHECK(nine[4].red == 0 && nine[4].cold_white == 0);
     }
     CHECK(find_gradient_scene(*find_color_profile("hue-omniglow-table"), "no-such-scene") == nullptr);
 }
 
+// Hue gradient lightstrip (LCX004): 16 units + 1-byte tail 00; measured frames (G0/G1, 2026-12-11).
+static void test_gradient_strip() {
+    const StripProfile* sp = find_strip_profile("hue-gradient");
+    CHECK(sp != nullptr);
+    if (!sp) return;
+    CHECK(sp->protocol->tail_len == 1 && sp->protocol->tail[0] == 0x00);
+    CHECK(frame_size(*sp->protocol, 16) == 161);
+    // captured red frame (x 0.68, y 0.31 @254): ffff 0000 0000 0051 0366 x16 + 00
+    uint8_t cap[161];
+    const uint8_t unit[10] = {0xff, 0xff, 0, 0, 0, 0, 0x00, 0x51, 0x03, 0x66};
+    for (int i = 0; i < 16; ++i) std::memcpy(cap + i * 10, unit, 10);
+    cap[160] = 0;
+    RawPixel px[16];
+    CHECK(decode_frame(*sp->protocol, cap, 161, px, 16) == 16);
+    uint8_t enc[200];
+    CHECK(encode_frame(*sp->protocol, px, 16, enc, sizeof(enc)) == 161 && std::memcmp(enc, cap, 161) == 0);
+    // engine: the clamped red corner at 254 is the measured frozen frame (65535, 0, 0, 23, 234)
+    const auto* e = static_cast<const HueDimGridEngine*>(sp->color->engine);
+    float v[5];
+    e->mapXY(0.6915f, 0.3083f, 254.f, v);
+    const float meas[5] = {65535.f, 0.f, 0.f, 23.f, 234.f};
+    for (int c = 0; c < 5; ++c) CHECK(std::fabs(v[c] - meas[c]) < 330.f);  // 0.5 % of full scale
+    // dimming is monotonic and reaches zero
+    RawPixel a, b;
+    CHECK(sp->color->engine->map(ColorRequest::XY(0.45f, 0.41f, 0.3f), a));
+    CHECK(sp->color->engine->map(ColorRequest::XY(0.45f, 0.41f, 0.6f), b));
+    CHECK(b.red >= a.red && b.green >= a.green && b.warm_white >= a.warm_white);
+    CHECK(sp->color->engine->map(ColorRequest::XY(0.45f, 0.41f, 0.f), a) && a.red == 0);
+    CHECK(sp->color->engine->map(ColorRequest::Mired(370, 1.f), a) && a.cold_white > 40000);  // wire position 5 = warm white on this strip
+    // Scenes carry points (non-proportional scene dimming): full brightness reproduces the
+    // measured frame, lower brightness is darker and monotonic.
+    const ColorProfile* cp = sp->color;
+    const GradientScene* sc = find_gradient_scene(*cp, "savanna_sunset");
+    CHECK(sc != nullptr && sc->points != nullptr);
+    if (!sc) return;
+    RawPixel full[16], half[16], low[16];
+    CHECK(cp->engine->renderGradient(*cp->gradients, *sc, 1.f, full, 16));
+    cp->engine->renderGradient(*cp->gradients, *sc, 0.5f, half, 16);
+    cp->engine->renderGradient(*cp->gradients, *sc, 0.1f, low, 16);
+    for (int u = 0; u < 16; ++u) {
+        for (int c = 0; c < 5; ++c) CHECK(std::abs(static_cast<int>(full[u].channel(c)) - sc->frame[(15 - u) * 5 + c]) <= 700);
+        uint32_t sf = 0, sh = 0, sl = 0;
+        for (int c = 0; c < 5; ++c) { sf += full[u].channel(c); sh += half[u].channel(c); sl += low[u].channel(c); }
+        CHECK(sf >= sh && sh >= sl && sl > 0);
+    }
+}
+
 int main() {
     test_gradients();
+    test_gradient_strip();
     test_table_engine_vectors();
     test_table_engine_requests();
     test_golden_roundtrip();

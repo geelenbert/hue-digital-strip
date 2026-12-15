@@ -55,8 +55,8 @@ public:
     // Render a measured gradient scene onto n units (unit 0 nearest the controller):
     // resampled linearly along the strip, each channel dimmed with its dimming curve.
     // brightness: relative 0..1 (0 = off).
-    void renderGradient(const GradientSet& set, const GradientScene& scene, float brightness, RawPixel* out,
-                        size_t n) const;
+    bool renderGradient(const GradientSet& set, const GradientScene& scene, float brightness, RawPixel* out,
+                        size_t n) const override;
 
 private:
     float fv(float b, int c) const;

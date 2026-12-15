@@ -4,17 +4,31 @@
 #include "hue_strip/color_engine.h"
 #include "hue_strip/profile.h"
 #include "hue_strip/table_engine.h"
+#include "hue_strip/dimgrid_engine.h"
 
 namespace hue_strip {
 #ifndef HUE_STRIP_EXCLUDE_HUE_FLUX_TABLE
 extern const HueTableData kTable_hue_flux_table;
 extern const GradientSet kGradients_hue_flux_table;
 #endif
+#ifndef HUE_STRIP_EXCLUDE_HUE_GRADIENT_TABLE
+extern const HueTableData kTable_hue_gradient_table;
+extern const HueDimGridData kDimGrid_hue_gradient_table;
+extern const GradientSet kGradients_hue_gradient_table;
+#endif
 #ifndef HUE_STRIP_EXCLUDE_HUE_OMNIGLOW_TABLE
 extern const HueTableData kTable_hue_omniglow_table;
 extern const GradientSet kGradients_hue_omniglow_table;
 #endif
 namespace {
+
+const uint8_t khue_digital_gradient_v1_order[] = {0, 1, 2, 3, 4};
+const uint8_t khue_digital_gradient_v1_tail[] = {0x00};
+const ProtocolProfile khue_digital_gradient_v1 = {
+    "hue-digital-gradient-v1", "0.1.0", 5, 2, true,
+    khue_digital_gradient_v1_order, khue_digital_gradient_v1_tail, 1,
+    {1250, 250, 950, 17000, Evidence::kObserved},
+    255, Evidence::kObserved};
 
 const uint8_t khue_digital_v1_order[] = {0, 1, 2, 3, 4};
 const uint8_t khue_digital_v1_tail[] = {0x03, 0x75, 0xd7, 0x7b, 0xec, 0x08};
@@ -30,6 +44,12 @@ const ColorProfile kgeneric_rgbcct_experimental = {"generic-rgbcct-experimental"
 #ifndef HUE_STRIP_EXCLUDE_HUE_FLUX_TABLE
 const HueTableEngine khue_flux_table_engine(kTable_hue_flux_table, "hue-flux-table");
 const ColorProfile khue_flux_table = {"hue-flux-table", "0.1.0", ProfileStatus::kExperimental, &khue_flux_table_engine, "hue-strip-research session F1 (Flux controller B, fw 1.163.5)", "Reproduces the measured Hue Flux calibration digitally (held-out results in hue-strip-research datasets/flux_table_holdout.json). Not optically verified. On the Flux the white channels are used the other way round from the OmniGlow. Driving a strip from this library has not been tested on hardware yet.", &kGradients_hue_flux_table};
+#endif
+
+#ifndef HUE_STRIP_EXCLUDE_HUE_GRADIENT_TABLE
+const HueTableEngine khue_gradient_table_ct(kTable_hue_gradient_table, "hue-gradient-table");
+const HueDimGridEngine khue_gradient_table_engine(kDimGrid_hue_gradient_table, khue_gradient_table_ct, "hue-gradient-table");
+const ColorProfile khue_gradient_table = {"hue-gradient-table", "0.1.0", ProfileStatus::kExperimental, &khue_gradient_table_engine, "hue-strip-research sessions G1-G4 (gradient controller C, LCX004, fw 1.163.6; post-reset data)", "Reproduces the measured Hue gradient lightstrip calibration digitally (held-out results in hue-strip-research datasets/gradient_dimgrid_holdout.json). Not optically verified. This controller dims non-proportionally and switches to a maximum-luminance mix at the clamp (dimgrid model). Not yet driven on hardware from this library.", &kGradients_hue_gradient_table};
 #endif
 
 #ifndef HUE_STRIP_EXCLUDE_HUE_OMNIGLOW_TABLE
@@ -50,6 +70,16 @@ const StripProfile khue_flux = {"hue-flux", "0.1.0", ProfileStatus::kExperimenta
     "Philips Hue Flux lightstrip", "",
     "Colour: measured calibration table hue-flux-table (experimental). 24 units on 4 m (166 mm segments). Flux controller B sends tail 03 4d 34 dd 74 08; the shared protocol profile uses the OmniGlow controller A tail \u2014 whether a strip checks the tail is untested. Driving a strip from this library has not been tested on hardware."};
 
+#ifndef HUE_STRIP_EXCLUDE_HUE_GRADIENT_TABLE
+#define HS_COLOR_hue_gradient &khue_gradient_table
+#else
+#define HS_COLOR_hue_gradient &kraw
+#endif
+const StripProfile khue_gradient = {"hue-gradient", "0.1.0", ProfileStatus::kExperimental,
+    &khue_digital_gradient_v1, HS_COLOR_hue_gradient, 125,
+    "Philips Hue gradient lightstrip (LCX004, 2 m)", "1.163.6",
+    "16 units on the 2 m strip (125 mm per unit; the strip is not cuttable, extensions untested). Tail 00. Channel positions 3/4 are cold white/blue (see the protocol profile). Driving a strip from this library has not been tested on hardware."};
+
 #ifndef HUE_STRIP_EXCLUDE_HUE_OMNIGLOW_TABLE
 #define HS_COLOR_hue_omniglow &khue_omniglow_table
 #else
@@ -60,12 +90,15 @@ const StripProfile khue_omniglow = {"hue-omniglow", "0.2.0", ProfileStatus::kExp
     "Philips Hue OmniGlow lightstrip", "1.163.5 (captures on controller OmniGlow controller A)",
     "Protocol encoding reproduces captured frames (golden vectors). Colour: measured calibration table hue-omniglow-table (experimental). Driving a strip from this library has not been tested on hardware. Segment length 125 mm (owner's cutting interval; 24 units on 3 m). The 6-byte tail is controller-specific (OmniGlow controller A value used)."};
 
-const StripProfile* const kStrips[] = {&khue_flux, &khue_omniglow};
-const ProtocolProfile* const kProtocols[] = {&khue_digital_v1};
+const StripProfile* const kStrips[] = {&khue_flux, &khue_gradient, &khue_omniglow};
+const ProtocolProfile* const kProtocols[] = {&khue_digital_gradient_v1, &khue_digital_v1};
 const ColorProfile* const kColors[] = {
     &kgeneric_rgbcct_experimental,
 #ifndef HUE_STRIP_EXCLUDE_HUE_FLUX_TABLE
     &khue_flux_table,
+#endif
+#ifndef HUE_STRIP_EXCLUDE_HUE_GRADIENT_TABLE
+    &khue_gradient_table,
 #endif
 #ifndef HUE_STRIP_EXCLUDE_HUE_OMNIGLOW_TABLE
     &khue_omniglow_table,

@@ -1,11 +1,13 @@
 cmake_minimum_required(VERSION 3.16)
 
 file(GLOB HUE_STRIP_TABLE_SRCS ${CMAKE_CURRENT_LIST_DIR}/src/profiles/generated_table_*.cpp
+                                ${CMAKE_CURRENT_LIST_DIR}/src/profiles/generated_dimgrid_*.cpp
                                 ${CMAKE_CURRENT_LIST_DIR}/src/profiles/generated_gradients_*.cpp)
 set(HUE_STRIP_PORTABLE_SRCS
     src/protocol/protocol.cpp
     src/color/color_engine.cpp
     src/color/table_engine.cpp
+    src/color/dimgrid_engine.cpp
     src/core/strip.cpp
     src/profiles/generated_profiles.cpp
     ${HUE_STRIP_TABLE_SRCS})

@@ -22,7 +22,7 @@ Common: `schema_version` (1), `kind`, `id`, `version` (semver), `status`
 | kind | required fields |
 |---|---|
 | protocol | `channels_per_unit` (1–5), `bytes_per_channel` (1/2), `byte_order` (big/little), `channel_order` (subset of red, green, blue, warm_white, cold_white), `tail_hex`, `timing` {`slot_ns`, `t0h_ns`, `t1h_ns`, `reset_us`; t0h < t1h < slot}, `max_units`, `evidence` {per-property notes} |
-| color | `engine` (`raw` \| `generic_rgbcct`; fitted engines will be added), `params`, `dataset`, `limitations` |
+| color | `engine` (`raw` \| `generic_rgbcct` \| `hue_table` \| `hue_dimgrid`), `params`, `table`, `dimgrid`, `gradients`, `dataset`, `limitations` |
 | strip | `protocol` (id), `color` (id), `segment_length_mm`, `products` [..], `controller_firmware`, `limitations` |
 
 The validator is `tools/gen_profiles.py` (no external dependencies).
@@ -57,3 +57,16 @@ to the raw profile (frames stay valid, but there is no colour mapping):
 -D HUE_STRIP_EXCLUDE_HUE_FLUX_TABLE       # build without the Flux table
 -D HUE_STRIP_EXCLUDE_HUE_OMNIGLOW_TABLE   # build without the OmniGlow table
 ```
+
+## Dimgrid tables (`hue_dimgrid`, schema hue-dimgrid-v1)
+
+Used by the gradient lightstrip, whose controller does not dim proportionally. The `dimgrid`
+file holds:
+- the common curve `F` (F(128) = 1) and luminance weights per channel;
+- `fine`: the 254 frame, 0.005 grid;
+- `ref`: the frame at 128, 0.005 grid;
+- `coarse`: deviations at measured levels, 0.025 grid.
+
+All grids are stored row-compact (the nodes of cells that touch gamut C). The `table` file
+supplies the colour-temperature tables and the dimming curve for scenes without points.
+Python reference: `RefDimGrid` in `tools/gen_profiles.py`.

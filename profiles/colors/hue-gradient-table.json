@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "kind": "color",
+  "id": "hue-gradient-table",
+  "version": "0.1.0",
+  "status": "experimental",
+  "engine": "hue_dimgrid",
+  "table": "tables/hue-gradient-table.json",
+  "dimgrid": "tables/hue-gradient-dimgrid.json",
+  "gradients": "gradients/hue-gradient-frames-gradient.json",
+  "dataset": "hue-strip-research sessions G1-G4 (gradient controller C, LCX004, fw 1.163.6; post-reset data)",
+  "limitations": "Reproduces the measured Hue gradient lightstrip calibration digitally (held-out results in hue-strip-research datasets/gradient_dimgrid_holdout.json). Not optically verified. This controller dims non-proportionally and switches to a maximum-luminance mix at the clamp (dimgrid model). Not yet driven on hardware from this library."
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "kind": "protocol",
+  "id": "hue-digital-gradient-v1",
+  "version": "0.1.0",
+  "status": "experimental",
+  "channels_per_unit": 5,
+  "bytes_per_channel": 2,
+  "byte_order": "big",
+  "channel_order": [
+    "red",
+    "green",
+    "blue",
+    "warm_white",
+    "cold_white"
+  ],
+  "tail_hex": "00",
+  "timing": {
+    "slot_ns": 1250,
+    "t0h_ns": 250,
+    "t1h_ns": 950,
+    "reset_us": 17000
+  },
+  "max_units": 255,
+  "evidence": {
+    "layout": "observed: N x 10-byte units + 1-byte tail 00; 1288 bits = 16 units + tail on a 2 m Hue gradient lightstrip (LCX004, fw 1.163.6), hue-strip-research sessions G0-G4 (2026-12-11..14)",
+    "boot": "observed: after power-on the controller sends probe frames of 80, 15 and 14 units with tail 01, then the normal frame (16 units, tail 00)",
+    "byte_order": "observed: big-endian 16-bit, as hue-digital-v1",
+    "channel_semantics": "observed (channel model fit, G1/G2): wire positions 1..5 = red, green, COLD white, BLUE, warm white. The tables store values in wire order, so channel_order is kept positional (identity); RawPixel.blue is the cold-white LED on this strip and RawPixel.warm_white the blue LED",
+    "tail": "observed: constant 00 (OmniGlow/Flux controllers send 6 bytes); reproduced verbatim",
+    "timing": "observed: same 1250 ns slot and pulse widths as hue-digital-v1 (RMT capture 875/375 ns for a 1)",
+    "addressing": "observed: unit 0 nearest the controller; gradients place the first colour at the far end (unit N-1)",
+    "reset": "observed: ~50 frames/s, same idle gap as hue-digital-v1"
+  },
+  "notes": "Hue gradient lightstrip (LCX004). Frame length depends on the number of units."
+}
